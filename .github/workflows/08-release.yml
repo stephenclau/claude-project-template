@@ -37,11 +37,8 @@ jobs:
         if: ${{ steps.release.outputs.prs_created == 'true' }}
         env:
           GH_TOKEN: ${{ github.token }}
-          BASE: ${{ github.ref_name }}
           BRANCH: ${{ fromJSON(steps.release.outputs.pr || '{}').headBranchName }}
-          TITLE: ${{ fromJSON(steps.release.outputs.pr || '{}').title }}
         run: |
           workflows="repos/$GITHUB_REPOSITORY/actions/workflows"
           gh api -X POST "$workflows/00-pipeline.yml/dispatches" -f ref="$BRANCH"
-          gh api -X POST "$workflows/01-pr-rules.yml/dispatches" -f ref="$BRANCH" \
-            -f "inputs[title]=$TITLE" -f "inputs[base]=$BASE"
+          gh api -X POST "$workflows/01-pr-rules.yml/dispatches" -f ref="$BRANCH"

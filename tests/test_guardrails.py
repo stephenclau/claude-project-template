@@ -151,6 +151,10 @@ def test_release_pr_checks_start_themselves():
     for name in ("00-pipeline", "01-pr-rules"):
         assert "\n  workflow_dispatch:" in text[name]
         assert f"{name}.yml/dispatches" in text["08-release"]
+    for name, check in (("00-pipeline", "gate"), ("01-pr-rules", "pr-rules")):
+        report = text[name].split("\n  report:\n")[1].split("\n\n")[0]
+        assert f"context={check} " in report and f"needs.{check}.result == 'success'" in report
+        assert "startsWith(github.ref_name, 'release-please--')" in report
     assert "      actions: write\n" in text["00-pipeline"] and "      actions: write\n" in text["08-release"]
     assert "TOKEN: ${{ secrets" not in text["08-release"]
     assert json.loads((ROOT / "release-please-config.json").read_text())["always-update"] is True
