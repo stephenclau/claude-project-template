@@ -1,8 +1,6 @@
 # Project: CHANGE ME
 
-@.claude/how-stephen-works.md
-
-The import above is a copy of Stephen's global rules, so cloud sessions get them too. This file holds only what is specific to this repo.
+Stephen's global rules load separately and always apply. This file holds only what is specific to this repo.
 
 ## This project
 
