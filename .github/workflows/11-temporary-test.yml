@@ -1,0 +1,20 @@
+name: "11. Temporary test"
+on:
+  push:
+    branches: ["release-please--test"]
+permissions:
+  contents: read
+jobs:
+  open:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/pulls" -f title="ci: temporary release check test" -f head="$GITHUB_REF_NAME" -f base=main -f body="Automated test of release checks. Do not merge. It will be closed." --jq .number
+          for f in 00-pipeline 01-pr-rules; do gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/$f.yml/dispatches" -f ref="$GITHUB_REF_NAME"; done
