@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/stephenclau/claude-project-template/compare/v0.2.0...v0.3.0) (2026-12-26)
+
+
+### Features
+
+* **rules:** keep every project current automatically ([#7](https://github.com/stephenclau/claude-project-template/issues/7)) ([35f21d9](https://github.com/stephenclau/claude-project-template/commit/35f21d973ed3bc1930829255d5ba74c23c7ed3d0f611563dd50252d4778d66a2))
+
 ## [0.2.0](https://github.com/stephenclau/claude-project-template/compare/v0.1.0...v0.2.0) (2026-12-26)
 
 
