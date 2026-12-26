@@ -21,11 +21,11 @@ gh api -X PUT "repos/$repo/vulnerability-alerts" >/dev/null && echo "ok   Depend
   || echo "WARN Dependabot alerts not enabled"
 
 private=$(gh repo view --json isPrivate --jq .isPrivate)
-rules=$(cat .github/ruleset.json)
+default_rules=$(cat .github/rulesets/default-branch.json)
 if [[ $private == false ]]; then
   # Public repos get free CodeQL, so block merges on serious findings too.
-  rules=$(jq '.rules += [{type: "code_scanning", parameters: {code_scanning_tools: [
-    {tool: "CodeQL", security_alerts_threshold: "high_or_higher", alerts_threshold: "errors"}]}}]' <<< "$rules")
+  default_rules=$(jq '.rules += [{type: "code_scanning", parameters: {code_scanning_tools: [
+    {tool: "CodeQL", security_alerts_threshold: "high_or_higher", alerts_threshold: "errors"}]}}]' <<< "$default_rules")
   # Pages: POST creates the site, PUT updates one that already exists.
   if gh api -X POST "repos/$repo/pages" -f build_type=workflow >/dev/null 2>&1 \
     || gh api -X PUT "repos/$repo/pages" -f build_type=workflow >/dev/null; then
@@ -37,13 +37,20 @@ else
   echo "skip GitHub Pages and CodeQL: private repo"
 fi
 
-existing=$(gh api "repos/$repo/rulesets" --jq '.[] | select(.name=="protect-default") | .id' 2>/dev/null) || existing=""
-if [[ "$existing" =~ ^[0-9]+$ ]]; then method=PUT path="repos/$repo/rulesets/$existing"
-else method=POST path="repos/$repo/rulesets"; fi
-if gh api -X "$method" "$path" --input - <<< "$rules" >/dev/null; then
-  echo "ok   default branch protected"
-else
-  echo "FAIL default branch is NOT protected."
-  echo "     Private repos need a paid GitHub plan for this. Upgrade or make the repo public."
-  exit 1
-fi
+# Create the ruleset, or update the one with the same name.
+protect() {
+  local label=$1 rules=$2 name id method=POST path="repos/$repo/rulesets"
+  name=$(jq -r .name <<< "$rules")
+  id=$(gh api "$path" --jq ".[] | select(.name==\"$name\") | .id" 2>/dev/null) || id=""
+  if [[ "$id" =~ ^[0-9]+$ ]]; then method=PUT path="$path/$id"; fi
+  if gh api -X "$method" "$path" --input - <<< "$rules" >/dev/null; then
+    echo "ok   $label"
+  else
+    echo "FAIL $label: NOT protected."
+    echo "     Private repos need a paid GitHub plan for this. Upgrade or make the repo public."
+    exit 1
+  fi
+}
+protect "default branch: no deletion, no force push, PRs and checks only" "$default_rules"
+protect "work branches: no force push" "$(cat .github/rulesets/work-branches.json)"
+protect "release tags: no deletion, no changes" "$(cat .github/rulesets/release-tags.json)"

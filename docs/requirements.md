@@ -10,3 +10,4 @@ IDs 001 to 099 belong to the template. Start project requirements at REQ-101.
 | REQ-003 | CI fails when a requirement has no passing test, or a test has no requirement |
 | REQ-004 | Workflow files are numbered with two digits and match their display names |
 | REQ-005 | The pipeline detects the languages and Dockerfile in the repo |
+| REQ-006 | GitHub blocks history loss on branches and release tags, even if the Claude guard is bypassed |
