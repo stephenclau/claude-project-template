@@ -143,3 +143,14 @@ esac
     assert len(lines) == 3 and all(call in line for line in lines)
     assert "protect-default" in lines[0] and "code_scanning" in lines[0]
     assert "protect-work-branches" in lines[1] and "protect-release-tags" in lines[2]
+
+
+@pytest.mark.req("REQ-009")
+def test_release_pr_checks_start_themselves():
+    text = {name: (ROOT / f".github/workflows/{name}.yml").read_text(encoding="utf-8") for name in ("00-pipeline", "01-pr-rules", "08-release")}
+    for name in ("00-pipeline", "01-pr-rules"):
+        assert "\n  workflow_dispatch:" in text[name]
+        assert f"{name}.yml/dispatches" in text["08-release"]
+    assert "      actions: write\n" in text["00-pipeline"] and "      actions: write\n" in text["08-release"]
+    assert "TOKEN: ${{ secrets" not in text["08-release"]
+    assert json.loads((ROOT / "release-please-config.json").read_text())["always-update"] is True

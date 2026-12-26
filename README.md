@@ -39,12 +39,13 @@ Images build when there is a `Dockerfile` in the root. Without one, the scans st
 
 | Name | Type | Needed for |
 |---|---|---|
-| `RELEASE_PLEASE_TOKEN` | Secret | Optional. Skips the approval click on release PRs. Fine-grained token for this repo with read and write on Contents, Pull requests and Issues |
 | `DOCKERHUB_USERNAME` | Variable | Docker Hub |
 | `DOCKERHUB_TOKEN` | Secret | Docker Hub |
 | `CODACY_PROJECT_TOKEN` | Secret | Coverage. Add the repo at codacy.com first, which also turns on its code quality checks |
 
-All of these are optional. Without the release token, open each release PR and click **Approve workflows to run** to start its checks. Without the others, the pipeline skips that part and says so.
+All of these are optional. Without them, the pipeline skips that part and says so.
+
+Release PRs need no token and no click to start their checks: step 08 starts them. GitHub may still show an **Approve workflows to run** button for its own duplicate runs. Ignore it.
 
 ## 🔓 Public or private
 
