@@ -1,0 +1,12 @@
+# Requirements
+
+One row per requirement. Every ID needs at least one passing test, or CI fails.
+IDs 001 to 099 belong to the template. Start project requirements at REQ-101.
+
+| ID | Requirement |
+|---|---|
+| REQ-001 | Claude cannot run commands that delete the code base or rewrite shared history |
+| REQ-002 | PR titles follow the agreed prefixes |
+| REQ-003 | CI fails when a requirement has no passing test, or a test has no requirement |
+| REQ-004 | Workflow files are numbered with two digits and match their display names |
+| REQ-005 | The pipeline detects the languages and Dockerfile in the repo |
