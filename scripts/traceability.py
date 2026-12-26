@@ -6,8 +6,9 @@ Works with any language that writes JUnit XML. A test names its requirement with
 """
 import re
 import sys
-import xml.etree.ElementTree as ET
 from pathlib import Path
+
+from defusedxml import ElementTree as ET
 
 
 def build(root):
