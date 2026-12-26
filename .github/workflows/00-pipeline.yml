@@ -7,6 +7,8 @@ on:
     branches: [main, master]
   schedule:
     - cron: "17 13 * * 1"
+  # 08 starts this on the release PR. GitHub would otherwise wait for a click.
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
@@ -82,9 +84,8 @@ jobs:
       contents: write
       pull-requests: write
       issues: write
+      actions: write
     uses: ./.github/workflows/08-release.yml
-    secrets:
-      RELEASE_PLEASE_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN }}
   ship:
     needs: [detect, release]
     if: ${{ !cancelled() && needs.release.result == 'success' && needs.release.outputs.created == 'true' }}

@@ -13,3 +13,4 @@ IDs 001 to 099 belong to the template. Start project requirements at REQ-101.
 | REQ-006 | GitHub blocks history loss on branches and release tags, even if the Claude guard is bypassed |
 | REQ-007 | One request creates a repo that is personalized, pushed and protected, with no manual steps |
 | REQ-008 | The global install adds the rules, guard and skill without losing existing settings |
+| REQ-009 | Checks on a release PR start without a click or a token |
