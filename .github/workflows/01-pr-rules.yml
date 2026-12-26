@@ -1,0 +1,24 @@
+name: "01. PR rules"
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited, labeled, unlabeled]
+permissions:
+  contents: read
+jobs:
+  pr-rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check the title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: python3 scripts/pr_title.py "$TITLE"
+      - name: Stop mass deletions
+        if: ${{ !contains(github.event.pull_request.labels.*.name, 'approved-rewrite') }}
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: scripts/mass_delete.sh "$BASE"
