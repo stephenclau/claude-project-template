@@ -6,10 +6,15 @@ Every new code project starts here, with the rules, tests, scans and releases al
 
 ## 🚀 Start a project
 
-1. Create a repo from this template on GitHub.
-2. Add the settings in the table below.
-3. Run `scripts/setup-repo.sh` once. It protects branches and release tags, sets merge rules and turns on Pages.
-4. Tell Claude what you want to build. It fills in `CLAUDE.md`, `docs/requirements.md` and `docs/plan.md`.
+**One time per machine,** in WSL or Linux:
+
+```bash
+cd ~/claude-project-template && git switch main && git pull && global/install.sh
+```
+
+**Then just ask.** Start a Claude Code session in `~/projects` and say "spin up a new repo for X". Claude creates the repo from this template, protects it, and asks what you want the end result to be.
+
+Without Claude: `~/.claude/skills/new-repo/new-repo.sh my-app --public "What it does"`
 
 ## 🏗️ Pipeline
 
