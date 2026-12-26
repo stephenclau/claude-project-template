@@ -4,6 +4,10 @@ Global rules for every project. Project CLAUDE.md files add repo specifics. Skil
 
 Sections marked **(code)** apply only when the project contains code. Everything else applies to every project, including recipes, shopping, research and trading.
 
+## 🔄 Changing these rules
+
+These rules come from my `claude-project-template` repo. When I ask to change one, open a PR there. Once I merge it, every new session gets it. Never edit a local copy.
+
 ## 🎯 Start from the end result
 
 - Work backwards from the desired result. Before building, ask "to what end?" and agree on the outcome with me first.

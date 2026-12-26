@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
-# Install Stephen's global setup for Claude Code on this machine. Safe to run again.
-# Adds: his rules, the delete guard, the new-repo skill, and the permission rules.
+# Install Stephen's global setup for Claude Code on this machine. Run once. Safe to repeat.
+# Links his rules, the delete guard and the skills to one clone of the template, which
+# updates itself from GitHub at the start of every session.
 set -euo pipefail
-cd "$(dirname "$0")/.."
 target=${CLAUDE_CONFIG_DIR:-$HOME/.claude}
+clone=$HOME/.local/share/claude-project-template
+template=${TEMPLATE_URL:-https://github.com/stephenclau/claude-project-template}
 
 missing=()
 for tool in git gh jq python3; do command -v "$tool" >/dev/null || missing+=("$tool"); done
@@ -17,36 +19,37 @@ if ! gh auth status >/dev/null 2>&1; then
   exit 1
 fi
 
-mkdir -p "$target/hooks" "$target/skills/new-repo" "$HOME/projects"
-for file in CLAUDE.md settings.json; do
-  if [[ -f $target/$file && ! -e $target/$file.backup ]]; then cp "$target/$file" "$target/$file.backup"; fi
+if [[ -d $clone/.git ]]; then
+  git -C "$clone" pull --quiet --ff-only
+else
+  mkdir -p "$(dirname "$clone")"
+  git clone --quiet "$template" "$clone"
+fi
+
+# Replace a file or folder with a link, keeping the first original as a backup.
+link() {
+  local source=$1 path=$2 backup
+  backup=$target/backup/$(basename "$path")
+  if [[ -e $path && ! -L $path ]]; then
+    mkdir -p "$target/backup"
+    if [[ -e $backup ]]; then backup=$backup.$(date +%s); fi
+    mv "$path" "$backup"
+  fi
+  ln -sfn "$source" "$path"
+}
+mkdir -p "$target/hooks" "$target/skills" "$HOME/projects"
+link "$clone/.claude/how-stephen-works.md" "$target/CLAUDE.md"
+link "$clone/.claude/hooks/guard.py" "$target/hooks/guard.py"
+for skill in "$clone"/global/skills/*/; do
+  link "${skill%/}" "$target/skills/$(basename "$skill")"
 done
-cp .claude/how-stephen-works.md "$target/CLAUDE.md"
-cp .claude/hooks/guard.py "$target/hooks/guard.py"
-cp global/skills/new-repo/* "$target/skills/new-repo/"
-chmod +x "$target/skills/new-repo/new-repo.sh"
+if [[ -f $target/settings.json && ! -e $target/backup/settings.json ]]; then
+  mkdir -p "$target/backup"
+  cp "$target/settings.json" "$target/backup/settings.json"
+fi
+python3 "$clone/global/settings.py" "$target"
 
-TARGET=$target python3 - <<'PY'
-import json
-import os
-from pathlib import Path
-
-target = Path(os.environ["TARGET"])
-path = target / "settings.json"
-settings = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
-template = json.loads(Path(".claude/settings.json").read_text(encoding="utf-8"))["permissions"]
-template["allow"] = [rule for rule in template["allow"] if "check.sh" not in rule]
-template["allow"].append(f"Bash({target}/skills/new-repo/new-repo.sh *)")
-permissions = settings.setdefault("permissions", {})
-for kind in ("allow", "ask", "deny"):
-    rules = permissions.setdefault(kind, [])
-    rules += [rule for rule in template[kind] if rule not in rules]
-guard = {"type": "command", "command": "python3", "args": [str(target / "hooks/guard.py")]}
-hooks = settings.setdefault("hooks", {}).setdefault("PreToolUse", [])
-if not any(guard in entry.get("hooks", []) for entry in hooks):
-    hooks.append({"matcher": "Bash", "hooks": [guard]})
-path.write_text(json.dumps(settings, indent=2) + "\n", encoding="utf-8")
-PY
-echo "ok   rules, delete guard, permissions and the new-repo skill are in $target"
+echo "ok   rules, delete guard and skills are linked to the template"
+echo "ok   they update from GitHub whenever a Claude session starts"
 echo "ok   new projects go in $HOME/projects"
 echo "Start a new Claude session in that folder and say: spin up a new repo for ..."

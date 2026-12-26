@@ -83,19 +83,25 @@ def test_never_overwrites_a_folder(env, tmp_path):
     assert keep.read_text() == "mine"
 
 
+def install(env):
+    subprocess.run([ROOT / "global/install.sh"], env=env, check=True, capture_output=True)
+
+
 @pytest.mark.req("REQ-008")
 def test_install_merges_and_repeats_safely(env, tmp_path):
     claude = tmp_path / "home/.claude"
-    claude.mkdir()
-    (claude / "settings.json").write_text('{"model": "opus", "permissions": {"allow": ["Bash(mine *)"]}}')
+    (claude / "skills/new-repo").mkdir(parents=True)
+    (claude / "skills/new-repo/SKILL.md").write_text("old skill")
+    (claude / "settings.json").write_text('{"model": "opus", "permissions": {"allow": ["Bash(mine *)", "WebFetch"]}}')
     (claude / "CLAUDE.md").write_text("old rules")
-    results = []
-    for _ in range(2):
-        subprocess.run([ROOT / "global/install.sh"], env=env, check=True, capture_output=True)
-        results.append((claude / "settings.json").read_text())
-        assert (claude / "CLAUDE.md.backup").read_text() == "old rules"
-    assert results[0] == results[1]
-    settings = json.loads(results[0])
+    install(env)
+    first = (claude / "settings.json").read_text()
+    install(env)
+    assert (claude / "settings.json").read_text() == first
+    assert (claude / "backup/CLAUDE.md").read_text() == "old rules"
+    assert (claude / "backup/new-repo/SKILL.md").read_text() == "old skill"
+    assert not (claude / "skills/new-repo.backup").exists()
+    settings = json.loads(first)
     assert settings["model"] == "opus" and "Bash(mine *)" in settings["permissions"]["allow"]
     assert "Bash(rm -r *)" in settings["permissions"]["deny"]
     hook = settings["hooks"]["PreToolUse"][0]["hooks"][0]
@@ -103,3 +109,41 @@ def test_install_merges_and_repeats_safely(env, tmp_path):
     assert blocked.returncode == 2
     assert os.access(claude / "skills/new-repo/new-repo.sh", os.X_OK)
     assert (claude / "CLAUDE.md").read_text() == (ROOT / ".claude/how-stephen-works.md").read_text()
+
+
+@pytest.mark.req("REQ-011")
+def test_merged_changes_arrive_at_the_next_session(env, tmp_path):
+    install(env)
+    claude, template = tmp_path / "home/.claude", tmp_path / "template"
+    settings = json.loads((claude / "settings.json").read_text())
+    settings["permissions"]["allow"].append("Bash(mine *)")
+    (claude / "settings.json").write_text(json.dumps(settings))
+    hook = settings["hooks"]["SessionStart"][0]["hooks"][0]
+
+    def session():
+        run = subprocess.run([hook["command"], *hook["args"]], env=env, input="{}", text=True, capture_output=True)
+        assert run.returncode == 0
+        return run.stdout
+
+    assert session() == ""
+    rules = template / ".claude/how-stephen-works.md"
+    rules.write_text(rules.read_text() + "\n- A brand new rule.\n")
+    permissions = json.loads((template / ".claude/settings.json").read_text())
+    permissions["permissions"]["allow"].remove("Bash(cargo *)")
+    permissions["permissions"]["deny"].append("Bash(new *)")
+    (template / ".claude/settings.json").write_text(json.dumps(permissions))
+    (template / "global/skills/later").mkdir()
+    (template / "global/skills/later/SKILL.md").write_text("x")
+    git = ["git", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false"]
+    for args in (["add", "-A"], ["commit", "-qm", "y"]):
+        subprocess.run([*git, *args], cwd=template, check=True)
+    assert "A brand new rule." in session()
+    assert "A brand new rule." in (claude / "CLAUDE.md").read_text()
+    assert (claude / "skills/later/SKILL.md").exists()
+    after = json.loads((claude / "settings.json").read_text())["permissions"]
+    assert "Bash(cargo *)" not in after["allow"] and "Bash(mine *)" in after["allow"]
+    assert "Bash(new *)" in after["deny"]
+
+    template.rename(tmp_path / "gone")
+    assert "Using the last copy" in session()
+    assert "A brand new rule." in (claude / "CLAUDE.md").read_text()

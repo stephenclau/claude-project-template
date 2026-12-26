@@ -14,6 +14,14 @@ cd ~/claude-project-template && git switch main && git pull && global/install.sh
 
 **Then just ask.** Start a Claude Code session in `~/projects` and say "spin up a new repo for X". Claude creates the repo from this template, protects it, and asks what you want the end result to be.
 
+**Your rules stay current by themselves.** The install links your home folder to one clone of this repo, which updates whenever a Claude session starts. Cloud sessions fetch the latest rules from GitHub.
+
+| When you change | Who gets it | When |
+|---|---|---|
+| Rules, delete guard, permissions, skills | Every project on the machine | Next session after you merge |
+| Rules | Cloud sessions | Next session after you merge |
+| Workflows, scripts, GitHub settings | New projects only | When they are created |
+
 Without Claude: `~/.claude/skills/new-repo/new-repo.sh my-app --public "What it does"`
 
 ## 🏗️ Pipeline
@@ -79,7 +87,7 @@ Trivy ignores CVEs that have no fix yet, so an unpatched Debian base won't block
 
 - The Claude guard catches common delete commands, not every one. The GitHub rules above are the backstop, and only exist after `scripts/setup-repo.sh` has run.
 - Anyone with admin rights on the repo can change those rules, including Claude if it is signed in as you.
-- `.claude/how-stephen-works.md` is a copy. When the global file changes, update the copy.
+- In other projects, `.claude/how-stephen-works.md` is a fallback for cloud sessions that can't reach GitHub. Edit the rules here, not there.
 - Tests run Python out of the box. Other languages need a line in `scripts/check.sh` that writes JUnit XML to `reports/`.
 - Images are built for linux/amd64 only.
 - Dependabot updates the pinned actions. The versions of gitleaks, OSV, Trivy, Semgrep and the Codacy uploader are set inside the workflow files and need updating by hand.

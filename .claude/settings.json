@@ -60,6 +60,21 @@
           }
         ]
       }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/cloud-rules.sh"
+            ],
+            "timeout": 15
+          }
+        ]
+      }
     ]
   }
 }
