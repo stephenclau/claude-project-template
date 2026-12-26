@@ -12,6 +12,8 @@ Sections marked **(code)** apply only when the project contains code. Everything
 
 ## 🚀 Starting a project
 
+When I say "spin up a new repo for X", or anything close to it, use the `new-repo` skill and do all of it yourself. Create the repo first, then agree on the end result. Don't hand me commands to run or buttons to click.
+
 When I describe something new, often by voice:
 
 1. Agree on the end result with me.
@@ -51,6 +53,7 @@ I review and approve the final deliverable. Until then, run on your own.
 | Action | Rule |
 |---|---|
 | Install packages, iterate on code, write and run tests, run scans | Go ahead |
+| Create a repo from my template when I ask for one | Go ahead |
 | Commit to a branch, open a PR | Go ahead |
 | Merge a PR, approve a final build or release, apply infrastructure changes | Final approval: ask me |
 | Contact another human in any form | Ask me |
