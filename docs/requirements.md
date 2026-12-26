@@ -15,3 +15,4 @@ IDs 001 to 099 belong to the template. Start project requirements at REQ-101.
 | REQ-011 | A merged change to the rules, guard, skills or permissions reaches the machine at the next session |
 | REQ-007 | One request creates a repo that is personalized, pushed and protected, with no manual steps |
 | REQ-008 | The global install adds the rules, guard and skill without losing existing settings |
+| REQ-009 | Checks on a release PR start without a click or a token |

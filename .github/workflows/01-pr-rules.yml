@@ -2,6 +2,11 @@ name: "01. PR rules"
 on:
   pull_request:
     types: [opened, reopened, synchronize, edited, labeled, unlabeled]
+  # 08 starts this on the release PR.
+  workflow_dispatch:
+    inputs:
+      title: { type: string, required: true }
+      base: { type: string, required: true }
 permissions:
   contents: read
 jobs:
@@ -15,10 +20,10 @@ jobs:
           persist-credentials: false
       - name: Check the title
         env:
-          TITLE: ${{ github.event.pull_request.title }}
+          TITLE: ${{ github.event.pull_request.title || inputs.title }}
         run: python3 scripts/pr_title.py "$TITLE"
       - name: Stop mass deletions
         if: ${{ !contains(github.event.pull_request.labels.*.name, 'approved-rewrite') }}
         env:
-          BASE: ${{ github.event.pull_request.base.sha }}
+          BASE: ${{ github.event.pull_request.base.sha || format('origin/{0}', inputs.base) }}
         run: scripts/mass_delete.sh "$BASE"
