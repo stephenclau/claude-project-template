@@ -1,4 +1,5 @@
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -99,3 +100,46 @@ def test_detect(tmp_path, files, languages, image):
     output = dict(line.split("=", 1) for line in run.stdout.splitlines())
     assert [entry["language"] for entry in json.loads(output["languages"])] == languages
     assert output["image"] == image
+
+
+def ruleset(name):
+    data = json.loads((ROOT / f".github/rulesets/{name}.json").read_text(encoding="utf-8"))
+    return data, {rule["type"] for rule in data["rules"]}
+
+
+@pytest.mark.req("REQ-006")
+def test_rulesets_block_history_loss():
+    default, rules = ruleset("default-branch")
+    assert default["conditions"]["ref_name"]["include"] == ["~DEFAULT_BRANCH"]
+    assert {"deletion", "non_fast_forward", "pull_request", "required_status_checks"} <= rules
+    work, rules = ruleset("work-branches")
+    assert work["conditions"]["ref_name"]["include"] == ["~ALL"]
+    assert "non_fast_forward" in rules
+    tags, rules = ruleset("release-tags")
+    assert tags["target"] == "tag"
+    assert {"deletion", "update"} <= rules
+    for data in (default, work, tags):
+        assert data["enforcement"] == "active"
+        assert not data.get("bypass_actors")
+
+
+@pytest.mark.req("REQ-006")
+@pytest.mark.parametrize("existing,call", [("", "-X POST repos/me/app/rulesets "), ("42", "-X PUT repos/me/app/rulesets/42 ")])
+def test_setup_applies_every_ruleset(tmp_path, existing, call):
+    log = tmp_path / "log"
+    gh = tmp_path / "gh"
+    gh.write_text(f"""#!/bin/sh
+case "$*" in
+  *nameWithOwner*) echo me/app ;;
+  *isPrivate*) echo false ;;
+  *select*) echo "{existing}" ;;
+  *--input*) echo "$* $(jq -c '[.name, .rules[].type]')" >> {log} ;;
+esac
+""")
+    gh.chmod(0o755)
+    env = {"PATH": f"{tmp_path}:{os.environ['PATH']}"}
+    subprocess.run([ROOT / "scripts/setup-repo.sh"], cwd=ROOT, env=env, check=True, capture_output=True)
+    lines = log.read_text().splitlines()
+    assert len(lines) == 3 and all(call in line for line in lines)
+    assert "protect-default" in lines[0] and "code_scanning" in lines[0]
+    assert "protect-work-branches" in lines[1] and "protect-release-tags" in lines[2]

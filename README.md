@@ -8,7 +8,7 @@ Every new code project starts here, with the rules, tests, scans and releases al
 
 1. Create a repo from this template on GitHub.
 2. Add the settings in the table below.
-3. Run `scripts/setup-repo.sh` once. It protects the default branch, sets merge rules and turns on Pages.
+3. Run `scripts/setup-repo.sh` once. It protects branches and release tags, sets merge rules and turns on Pages.
 4. Tell Claude what you want to build. It fills in `CLAUDE.md`, `docs/requirements.md` and `docs/plan.md`.
 
 ## 🏗️ Pipeline
@@ -34,22 +34,36 @@ Images build when there is a `Dockerfile` in the root. Without one, the scans st
 
 | Name | Type | Needed for |
 |---|---|---|
-| `RELEASE_PLEASE_TOKEN` | Secret | Starting checks on release PRs. Fine-grained token for this repo with read and write on Contents, Pull requests and Issues |
+| `RELEASE_PLEASE_TOKEN` | Secret | Optional. Skips the approval click on release PRs. Fine-grained token for this repo with read and write on Contents, Pull requests and Issues |
 | `DOCKERHUB_USERNAME` | Variable | Docker Hub |
 | `DOCKERHUB_TOKEN` | Secret | Docker Hub |
 | `CODACY_PROJECT_TOKEN` | Secret | Coverage. Add the repo at codacy.com first, which also turns on its code quality checks |
 
-Without the release token, close and reopen each release PR to start its checks. Without the others, the pipeline skips that part and says so.
+All of these are optional. Without the release token, open each release PR and click **Approve workflows to run** to start its checks. Without the others, the pipeline skips that part and says so.
 
 ## 🔓 Public or private
 
 | | Public | Private, free GitHub plan |
 |---|---|---|
-| Branch protection | Yes | No |
+| Branch and tag protection | Yes | No |
 | CodeQL | Yes | No |
 | GitHub Pages | Yes | No |
 | Codacy | Free | Paid |
 | Everything else | Yes | Yes |
+
+## 🛟 If something tries to wipe the code
+
+Each layer catches what the one before it misses.
+
+| Layer | Where | What it stops |
+|---|---|---|
+| 1 | Claude guard, on your machine | Common delete and force-push commands |
+| 2 | GitHub, work branches | Force pushes, so a pushed commit can't be overwritten |
+| 3 | GitHub, `pr-rules` check | PRs that delete more than a quarter of the files |
+| 4 | GitHub, default branch | Deletion, force pushes and anything that skips a PR |
+| 5 | GitHub, release tags | Deleting or moving a `v*` tag |
+
+A pushed commit survives a local wipe, so push often. Work that was never pushed isn't covered. A work branch can still be deleted, because merged branches are cleaned up automatically. The release-please and Dependabot branches allow force pushes, because those bots rebuild them.
 
 ## 🔕 CVEs you can't fix
 
@@ -57,7 +71,8 @@ Trivy ignores CVEs that have no fix yet, so an unpatched Debian base won't block
 
 ## 🧱 Limits
 
-- The Claude guard catches common delete commands, not every one. Branch protection is the backstop.
+- The Claude guard catches common delete commands, not every one. The GitHub rules above are the backstop, and only exist after `scripts/setup-repo.sh` has run.
+- Anyone with admin rights on the repo can change those rules, including Claude if it is signed in as you.
 - `.claude/how-stephen-works.md` is a copy. When the global file changes, update the copy.
 - Tests run Python out of the box. Other languages need a line in `scripts/check.sh` that writes JUnit XML to `reports/`.
 - Images are built for linux/amd64 only.
