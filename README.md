@@ -35,7 +35,9 @@ Say "open the dashboard". A new window opens with four live panes, covering ever
 | Tests | Test runs line by line, as they happen | `tests.log` |
 | Tokens | Context used, tokens in and out, cache hits, estimated cost, model time | `metrics.log` |
 
-The panes are one `tmux` session. To put one on its own in another window, run `tail -F` on its file. Claude's own window also shows full tool output, reasoning summaries and a status line with the token numbers. To turn those off, set `verbose` or `showThinkingSummaries` to `false`, or set your own `statusLine`, in `~/.claude/settings.json`.
+The colors follow the VS Code Dark+ theme: commands, code, JSON, diffs and test results are highlighted, reasoning is in comment green, and failures are red. The log files stay plain text.
+
+The panes are one `tmux` session. To put one on its own in another window, run `tail -F` on its file and pipe it into `global/pretty.py`. Claude's own window also shows full tool output, reasoning summaries and a status line with the token numbers. To turn those off, set `verbose` or `showThinkingSummaries` to `false`, or set your own `statusLine`, in `~/.claude/settings.json`.
 
 - Claude Code gives summaries of its reasoning, not the raw text. They can appear just after the step they belong to.
 - A command's output appears when it finishes. Tests run through `scripts/check.sh` stream live.

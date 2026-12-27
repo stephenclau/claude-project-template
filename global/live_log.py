@@ -18,6 +18,8 @@ import sys
 import time
 from pathlib import Path
 
+import pretty
+
 MAX_BYTES = 5_000_000  # then the log moves to NAME.1, replacing the last one
 FOLDER = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude") / "logs"
 
@@ -77,6 +79,20 @@ def took(event):
     return "" if ms is None else f" in {ms / 1000:.1f}s"
 
 
+def call(tool, given):
+    """Show a tool call the way it reads in an editor: a command, a file, or a diff."""
+    if tool == "Bash":
+        return f"$ {given['command']}"
+    path = given.get("file_path")
+    if tool == "Read" and path:
+        return f"Read {path}"
+    if tool in ("Edit", "Write") and path:
+        lines = [f"- {line}" for line in given.get("old_string", "").splitlines()]
+        lines += [f"+ {line}" for line in given.get("new_string", given.get("content", "")).splitlines()]
+        return "\n".join([f"{tool} {path}", *lines])
+    return f"{tool} {as_text(given)}"
+
+
 def entry(event):
     """Return (text, is it a step) for one hook event."""
     kind = event["hook_event_name"]
@@ -88,13 +104,16 @@ def entry(event):
         return "", False
     tool = event["tool_name"]
     if kind == "PreToolUse":
-        given = event["tool_input"]
-        return (f"$ {given['command']}" if tool == "Bash" else f"{tool} {as_text(given)}"), False
+        return call(tool, event["tool_input"]), False
     if kind == "PostToolUseFailure":
         return f"FAILED {tool}{took(event)}\n{as_text(event.get('error', ''))}", False
     result = event.get("tool_response", "")
     if tool == "Bash" and isinstance(result, dict):
         result = "\n".join(filter(None, (result.get("stdout"), result.get("stderr"))))
+    elif tool == "Read" and isinstance(result, dict) and "content" in result.get("file", {}):
+        result = result["file"]["content"]
+    elif tool in ("Edit", "Write"):  # the change is already shown above
+        result = ""
     return f"done {tool}{took(event)}\n{as_text(result)}", False
 
 
@@ -156,7 +175,7 @@ def main():
     event = json.load(sys.stdin)
     if "status" in sys.argv[1:]:
         line = status(event)
-        print(line)
+        print(pretty.metrics(line))
     FOLDER.mkdir(mode=0o700, parents=True, exist_ok=True)
     if "status" not in sys.argv[1:]:
         hook(event)

@@ -42,7 +42,7 @@ The approvals under Autonomy still apply.
 Never be a black box. For each step, background agents included:
 
 1. Say it first on its own line, with your reasoning: `▶ Step 2/5: what and why`.
-2. Run it verbosely, tests included, output underneath.
+2. Run it verbosely, tests included, output underneath. Fence code with its language.
 3. Close it with `✅` or `❌`, the result and the time taken. Then start the next.
 
 ## ❓ Ask, don't guess

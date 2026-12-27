@@ -1,6 +1,7 @@
 """Tests for global/. new-repo.sh leaves this file and global/ out of new projects."""
 import json
 import os
+import re
 import subprocess
 
 import pytest
@@ -195,12 +196,48 @@ def test_status_line_shows_and_logs_tokens_and_cost(env, tmp_path):
     }
 
     def show(event):
-        return subprocess.run(command, shell=True, env=env, input=json.dumps(event), text=True, capture_output=True).stdout
+        shown = subprocess.run(command, shell=True, env=env, input=json.dumps(event), text=True, capture_output=True).stdout
+        return re.sub(r"\033\[[\d;]*m", "", shown).replace("│", "|")
 
     line = "Opus | context 8% of 200.0k | last call 16.5k in (15.0k cached), 250 out | cache hits 91% | $0.50 est. | 2s model time | 5h limit 20%\n"
     assert show(data) == show(data) == line
     assert (claude / "logs/metrics.log").read_text().count(line) == 1
     assert show({"model": {"display_name": "Opus"}, "context_window": {"used_percentage": None, "current_usage": None}}) == "Opus\n"
+
+
+@pytest.mark.req("REQ-016")
+def test_windows_are_colored_like_vs_code():
+    log = """
+[10:00:00 my-app abcd]
+▶ Step 1/2: run the tests
+[10:00:01 my-app abcd]
+reasoning: tests first
+[10:00:02 my-app abcd]
+$ pytest -v "tests/a.py"
+[10:00:03 my-app abcd]
+FAILED Bash in 1.2s
+tests/a.py::test_x PASSED
+own \033[31mred\033[0m\033[2J\033]0;title\a end
+[10:00:04 my-app abcd]
+Edit /x/a.py
+- old = 1
++ new = 2
+[10:00:05 my-app] tests
+tests/b.py::test_y FAILED
+"""
+    run = subprocess.run(["python3", ROOT / "global/pretty.py"], input=log, check=True, capture_output=True, text=True)
+    out = run.stdout
+    assert re.sub(r"\033\[[\d;]*m", "", out).count("\n") == log.count("\n")
+
+    def color(rgb, text):
+        red, green, blue = (int(rgb[i : i + 2], 16) for i in (0, 2, 4))
+        return f"38;2;{red};{green};{blue}m{text}" in out
+
+    assert color("569cd6", "▶ Step 1/2") and color("6a9955", "∴ tests first")
+    assert color("dcdcaa", "pytest") and color("569cd6", "-v") and color("ce9178", '"tests/a.py"')
+    assert color("f48771", "✘ FAILED Bash") and color("f48771", "FAILED") and color("89d185", "PASSED")
+    assert color("f48771", "- old = 1") and color("89d185", "+ new = 2")
+    assert "own \033[31mred\033[0m end" in out  # keeps colors, drops codes that clear the screen or rename it
 
 
 @pytest.mark.req("REQ-015")
@@ -212,11 +249,11 @@ def test_dashboard_opens_four_windows_once(env, tmp_path):
     try:
         for _ in range(2):
             subprocess.run([watch], env=env, check=True, capture_output=True)
-        panes = subprocess.run(["tmux", "list-panes", "-s", "-t", "claude-watch", "-F", "#{pane_title}|#{pane_start_command}"], env=env, check=True, capture_output=True, text=True).stdout
+        panes = subprocess.run(["tmux", "-L", "claude-watch", "list-panes", "-s", "-t", "claude-watch", "-F", "#{pane_title}|#{pane_start_command}"], env=env, check=True, capture_output=True, text=True).stdout
     finally:
-        subprocess.run(["tmux", "kill-server"], env=env, capture_output=True)
+        subprocess.run(["tmux", "-L", "claude-watch", "kill-server"], env=env, capture_output=True)
     assert len(panes.splitlines()) == 4
-    for title, log in (("Steps", "steps"), ("Commands", "live"), ("Tests", "tests"), ("Tokens", "metrics")):
+    for title, log in (("STEPS", "steps"), ("COMMANDS", "live"), ("TESTS", "tests"), ("TOKENS", "metrics")):
         assert any(line.startswith(title) and f"/{log}.log" in line for line in panes.splitlines()), panes
 
 
