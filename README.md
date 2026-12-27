@@ -18,11 +18,23 @@ cd ~/claude-project-template && git switch main && git pull && global/install.sh
 
 | When you change | Who gets it | When |
 |---|---|---|
-| Rules, delete guard, permissions, skills | Every project on the machine | Next session after you merge |
+| Rules, delete guard, live log, permissions, skills | Every project on the machine | Next session after you merge |
 | Rules | Cloud sessions | Next session after you merge |
 | Workflows, scripts, GitHub settings | New projects only | When they are created |
 
 Without Claude: `~/.claude/skills/new-repo/new-repo.sh my-app --public "What it does"`
+
+## 👀 Watch Claude work
+
+Keep a second terminal open next to Claude, in WSL or Linux:
+
+```bash
+tail -F ~/.claude/logs/live.log
+```
+
+It shows what Claude says it is about to do, then the exact command, then the full output, for every Claude Code session on the machine. Each entry names its project and session. Cloud sessions don't write to it; open those at [claude.ai/code](https://claude.ai/code).
+
+The log can contain anything a command prints, so only your user can read it. It stays on the machine, and past 5 MB it starts over and keeps one older copy.
 
 ## 🏗️ Pipeline
 

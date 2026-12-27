@@ -111,6 +111,36 @@ def test_install_merges_and_repeats_safely(env, tmp_path):
     assert (claude / "CLAUDE.md").read_text() == (ROOT / ".claude/how-stephen-works.md").read_text()
 
 
+@pytest.mark.req("REQ-012")
+def test_live_log_shows_each_step_with_its_output(env, tmp_path):
+    install(env)
+    claude = tmp_path / "home/.claude"
+    hooks = json.loads((claude / "settings.json").read_text())["hooks"]
+
+    def send(event, **fields):
+        hook = hooks[event][-1]["hooks"][0]
+        data = json.dumps({"hook_event_name": event, "cwd": "/x/my-app", "session_id": "abcdef", **fields})
+        run = subprocess.run([hook["command"], *hook["args"]], env=env, input=data, text=True, capture_output=True)
+        assert (run.returncode, run.stdout, run.stderr) == (0, "", "")
+
+    bash = {"tool_name": "Bash", "tool_input": {"command": "pytest -v"}}
+    send("MessageDisplay", delta="▶ Step 1/2: run the tests")
+    send("PreToolUse", **bash)
+    send("PostToolUse", **bash, tool_response={"stdout": "test_a PASSED", "stderr": "a warning"})
+    send("PostToolUseFailure", **bash, error="Exit code 1", agent_type="Explore", agent_id="123456")
+    send("PreToolUse")  # malformed: must not block Claude
+    log = claude / "logs/live.log"
+    text = log.read_text(encoding="utf-8")
+    parts = ["my-app abcd]", "▶ Step 1/2", "$ pytest -v", "test_a PASSED\na warning", "Explore 1234]", "FAILED Bash\nExit code 1"]
+    places = [text.index(part) for part in parts]
+    assert places == sorted(places)
+    assert log.stat().st_mode & 0o777 == 0o600
+
+    log.write_text("x" * 5_000_001)
+    send("PreToolUse", **bash)
+    assert log.stat().st_size < 1000 and (claude / "logs/live.log.1").exists()
+
+
 @pytest.mark.req("REQ-011")
 def test_merged_changes_arrive_at_the_next_session(env, tmp_path):
     install(env)

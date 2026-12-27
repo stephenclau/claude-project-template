@@ -32,6 +32,10 @@ for kind, rules in managed.items():
 for event, matcher, command, file, timeout in (
     ("PreToolUse", "Bash", "python3", target / "hooks/guard.py", 10),
     ("SessionStart", "startup|resume", "bash", clone / "global/update.sh", 20),
+    ("MessageDisplay", "", "python3", clone / "global/live_log.py", 5),
+    ("PreToolUse", "", "python3", clone / "global/live_log.py", 5),
+    ("PostToolUse", "", "python3", clone / "global/live_log.py", 5),
+    ("PostToolUseFailure", "", "python3", clone / "global/live_log.py", 5),
 ):
     entries = settings.setdefault("hooks", {}).setdefault(event, [])
     known = any(str(file) in h.get("args", []) for entry in entries for h in entry.get("hooks", []))

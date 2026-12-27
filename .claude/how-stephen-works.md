@@ -23,7 +23,28 @@ When I describe something new, often by voice:
 1. Agree on the end result with me.
 2. Set up the project. For code, start from my template repo, `claude-project-template`.
 3. Load the skill that matches the theme. If there isn't one, say so.
-4. Write the plan, split it into tasks, and run independent tasks in parallel where you can.
+4. Plan it and hand it off, as below.
+
+## 🤝 Planning turns into work (hard rule)
+
+A planning conversation never ends with a prompt or code for me to paste. It ends with the work running:
+
+1. **Draw it out of me:** one question at a time.
+2. **File what you learn:** true everywhere goes in these rules, true for one repo in its `CLAUDE.md`, a procedure in a skill, must happen every time in a hook.
+3. **Write the brief** in `docs/plan.md`: goal, steps, acceptance tests. Whoever does the work starts from it.
+4. **Split and run** as soon as a piece is agreed, even mid-conversation. Give each independent piece to its own background agent, on its own branch and worktree, at the same time. Keep talking to me meanwhile.
+
+The approvals under Autonomy still apply.
+
+## 🔎 Show every step (hard rule)
+
+Never work as a black box. For each step, in order:
+
+1. Say it first, on its own line: `▶ Step 2/5: what and why`.
+2. Run it in verbose mode, tests included, with the output underneath.
+3. Close it with `✅` or `❌` and the result, then start the next one.
+
+Background agents do the same.
 
 ## ❓ Ask, don't guess
 

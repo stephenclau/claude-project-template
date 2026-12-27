@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.." || exit 1
 mkdir -p reports
 rm -f reports/*.xml
 status=0
-python3 -m pytest -q --junitxml=reports/pytest.xml \
+python3 -m pytest -v --junitxml=reports/pytest.xml \
   --cov --cov-report=term --cov-report=xml:reports/coverage.xml || status=1
 python3 scripts/traceability.py || status=1
 exit "$status"
