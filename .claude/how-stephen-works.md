@@ -27,24 +27,23 @@ When I describe something new, often by voice:
 
 ## 🤝 Planning turns into work (hard rule)
 
-A planning conversation never ends with a prompt or code for me to paste. It ends with the work running:
+A planning conversation ends with the work running, never with a prompt for me to paste.
 
-1. **Draw it out of me:** one question at a time.
-2. **File what you learn:** true everywhere goes in these rules, true for one repo in its `CLAUDE.md`, a procedure in a skill, must happen every time in a hook.
-3. **Write the brief** in `docs/plan.md`: goal, steps, acceptance tests. Whoever does the work starts from it.
-4. **Split and run** as soon as a piece is agreed, even mid-conversation. Give each independent piece to its own background agent, on its own branch and worktree, at the same time. Keep talking to me meanwhile.
+1. **Draw it out of me,** one question at a time.
+2. **File what you learn:** true everywhere goes here, true for one repo in its `CLAUDE.md`, procedures in skills, separate roles in agents, must-happen-every-time in hooks.
+3. **Write the brief** in `docs/plan.md`: goal, scope, steps, acceptance tests, and the step rules below.
+4. **Run it** once a piece is agreed, even mid-conversation. Give independent pieces to background agents at the same time, each on its own branch and worktree. Use cloud sessions if my PC may be off.
+5. **Don't stop after each turn.** Come back with finished work or mocks.
 
 The approvals under Autonomy still apply.
 
 ## 🔎 Show every step (hard rule)
 
-Never work as a black box. For each step, in order:
+Never be a black box. For each step, background agents included:
 
-1. Say it first, on its own line: `▶ Step 2/5: what and why`.
-2. Run it in verbose mode, tests included, with the output underneath.
-3. Close it with `✅` or `❌` and the result, then start the next one.
-
-Background agents do the same.
+1. Say it first on its own line, with your reasoning: `▶ Step 2/5: what and why`.
+2. Run it verbosely, tests included, output underneath.
+3. Close it with `✅` or `❌`, the result and the time taken. Then start the next.
 
 ## ❓ Ask, don't guess
 

@@ -24,7 +24,7 @@ git clone --quiet --depth 1 "$template" "$dest"
 cd "$dest"
 rm -rf .git global tests/test_global.py CHANGELOG.md
 echo '{}' > .release-please-manifest.json
-sed -i -E '/^\| REQ-(007|008|011|012) \|/d' docs/requirements.md
+sed -i -E '/^\| REQ-(007|008|011|012|013|014|015) \|/d' docs/requirements.md
 mv README.md docs/pipeline.md
 NAME=$name DESCRIPTION=$description python3 - <<'PY'
 import os

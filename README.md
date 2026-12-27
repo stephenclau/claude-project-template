@@ -18,7 +18,7 @@ cd ~/claude-project-template && git switch main && git pull && global/install.sh
 
 | When you change | Who gets it | When |
 |---|---|---|
-| Rules, delete guard, live log, permissions, skills | Every project on the machine | Next session after you merge |
+| Rules, delete guard, dashboard, permissions, skills | Every project on the machine | Next session after you merge |
 | Rules | Cloud sessions | Next session after you merge |
 | Workflows, scripts, GitHub settings | New projects only | When they are created |
 
@@ -26,15 +26,22 @@ Without Claude: `~/.claude/skills/new-repo/new-repo.sh my-app --public "What it 
 
 ## 👀 Watch Claude work
 
-Keep a second terminal open next to Claude, in WSL or Linux:
+Say "open the dashboard". A new window opens with four live panes, covering every Claude Code session on the machine. Each entry names its project, session and agent.
 
-```bash
-tail -F ~/.claude/logs/live.log
-```
+| Pane | Shows | File in `~/.claude/logs` |
+|---|---|---|
+| Steps | Each step Claude announces, summaries of its reasoning, the rule files it loaded | `steps.log` |
+| Commands | The steps, plus every tool call with its full output and time taken | `live.log` |
+| Tests | Test runs line by line, as they happen | `tests.log` |
+| Tokens | Context used, tokens in and out, cache hits, estimated cost, model time | `metrics.log` |
 
-It shows what Claude says it is about to do, then the exact command, then the full output, for every Claude Code session on the machine. Each entry names its project and session. Cloud sessions don't write to it; open those at [claude.ai/code](https://claude.ai/code).
+The panes are one `tmux` session. To put one on its own in another window, run `tail -F` on its file. Claude's own window also shows full tool output, reasoning summaries and a status line with the token numbers. To turn those off, set `verbose` or `showThinkingSummaries` to `false`, or set your own `statusLine`, in `~/.claude/settings.json`.
 
-The log can contain anything a command prints, so only your user can read it. It stays on the machine, and past 5 MB it starts over and keeps one older copy.
+- Claude Code gives summaries of its reasoning, not the raw text. They can appear just after the step they belong to.
+- A command's output appears when it finishes. Tests run through `scripts/check.sh` stream live.
+- The token numbers come from the session on screen. Its subagents and background sessions don't get their own line.
+- Cloud sessions don't write here. Open those at [claude.ai/code](https://claude.ai/code).
+- The logs can contain anything a command prints, so only your user can read them. They stay on the machine. Past 5 MB a log starts over and keeps one older copy.
 
 ## 🏗️ Pipeline
 
