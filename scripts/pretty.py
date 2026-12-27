@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Color the live logs like the VS Code Dark+ theme. Reads a log on stdin, line by line.
+"""The default look for everything Stephen watches: test runs, logs and dashboard panes.
+
+Colors what it reads on stdin like the VS Code Dark+ theme, line by line. Change the look
+here and nowhere else.
 
 The logs themselves stay plain text, so they can be searched and copied.
 """
@@ -21,7 +24,7 @@ CODE = re.compile("|".join((
     r"(?P<string>\"(?:\\.|[^\"\\])*\"|(?<!\w)'(?:\\.|[^'\\])*')",
     r"(?P<comment>(?:(?<=\s)|^)(?:#|//)(?=[\s!]).*)",
     r"(?P<good>\bPASS(?:ED)?\b|\b\d+ passed\b|✅|✓)",
-    r"(?P<bad>\b(?:FAIL(?:ED|URE)?|ERROR|Error|Traceback)\b|\b[1-9]\d* (?:failed|errors?)\b|❌|✗)",
+    r"(?P<bad>\b(?:FAIL(?:ED|URE)?|ERROR|Error|Traceback|NOT MET|NO TEST|PROBLEM)\b|\b[1-9]\d* (?:failed|errors?)\b|❌|✗)",
     r"(?P<warn>\b(?:WARN(?:ING)?|[Ww]arnings?|SKIPPED)\b|\b\d+ skipped\b)",
     rf"(?P<control>(?<![\w./-])(?:{CONTROL})(?![\w./-]))",
     rf"(?P<keyword>(?<![\w./-])(?:{KEYWORD})(?![\w./-])|(?<=\s)--?[A-Za-z][\w-]*)",
@@ -50,7 +53,10 @@ def prose(color, text, style=""):
 def code(line):
     """Color one line of code, JSON, shell or program output."""
     out, end = [], 0
+    table = line.startswith("| ")  # tables hold sentences, so "and" or "with" is not code there
     for match in CODE.finditer(line):
+        if table and match.lastgroup in ("control", "keyword"):
+            continue
         out += [paint("text", line[end : match.start()]), paint(match.lastgroup, match.group())]
         end = match.end()
     return "".join(out) + paint("text", line[end:])

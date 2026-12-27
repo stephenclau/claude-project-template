@@ -18,7 +18,8 @@ import sys
 import time
 from pathlib import Path
 
-import pretty
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import pretty  # noqa: E402
 
 MAX_BYTES = 5_000_000  # then the log moves to NAME.1, replacing the last one
 FOLDER = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude") / "logs"

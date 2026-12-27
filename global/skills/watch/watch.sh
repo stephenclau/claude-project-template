@@ -14,10 +14,11 @@ if [[ ${1:-} == --open ]]; then
   exit 0
 fi
 
-pretty=$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)/pretty.py
+pretty=$(cd "$(dirname "$(readlink -f "$0")")/../../.." && pwd)/scripts/pretty.py
 tmux() { command tmux -L "$session" "$@"; }  # its own server, so his other tmux windows keep their look
 if ! tmux has-session -t "=$session" 2>/dev/null; then
   mkdir -p -m 700 "$logs"
+  # Start every pane with this, so new ones get the same look.
   pane() { printf 'tail -n 200 -F %q 2>/dev/null | python3 %q' "$logs/$1.log" "$pretty"; }
   rows=50 columns=200
   if [[ -t 1 ]]; then rows=$(tput lines) columns=$(tput cols); fi

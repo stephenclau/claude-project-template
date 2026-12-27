@@ -35,9 +35,11 @@ Say "open the dashboard". A new window opens with four live panes, covering ever
 | Tests | Test runs line by line, as they happen | `tests.log` |
 | Tokens | Context used, tokens in and out, cache hits, estimated cost, model time | `metrics.log` |
 
+This look is the default for every project made from this template. `scripts/pretty.py` holds it, and each new project gets a copy, so test runs look the same in the terminal, in CI and in the dashboard. To add a check, start it with `run` in `scripts/check.sh`.
+
 The colors follow the VS Code Dark+ theme: commands, code, JSON, diffs and test results are highlighted, reasoning is in comment green, and failures are red. The log files stay plain text.
 
-The panes are one `tmux` session. To put one on its own in another window, run `tail -F` on its file and pipe it into `global/pretty.py`. Claude's own window also shows full tool output, reasoning summaries and a status line with the token numbers. To turn those off, set `verbose` or `showThinkingSummaries` to `false`, or set your own `statusLine`, in `~/.claude/settings.json`.
+The panes are one `tmux` session. To put one on its own in another window, run `tail -F` on its file and pipe it into `scripts/pretty.py`. Claude's own window also shows full tool output, reasoning summaries and a status line with the token numbers. To turn those off, set `verbose` or `showThinkingSummaries` to `false`, or set your own `statusLine`, in `~/.claude/settings.json`.
 
 - Claude Code gives summaries of its reasoning, not the raw text. They can appear just after the step they belong to.
 - A command's output appears when it finishes. Tests run through `scripts/check.sh` stream live.
@@ -109,6 +111,6 @@ Trivy ignores CVEs that have no fix yet, so an unpatched Debian base won't block
 - The Claude guard catches common delete commands, not every one. The GitHub rules above are the backstop, and only exist after `scripts/setup-repo.sh` has run.
 - Anyone with admin rights on the repo can change those rules, including Claude if it is signed in as you.
 - In other projects, `.claude/how-stephen-works.md` is a fallback for cloud sessions that can't reach GitHub. Edit the rules here, not there.
-- Tests run Python out of the box. Other languages need a line in `scripts/check.sh` that writes JUnit XML to `reports/`.
+- Tests run Python out of the box. Other languages need a `run` line in `scripts/check.sh` that writes JUnit XML to `reports/`.
 - Images are built for linux/amd64 only.
 - Dependabot updates the pinned actions. The versions of gitleaks, OSV, Trivy, Semgrep and the Codacy uploader are set inside the workflow files and need updating by hand.
