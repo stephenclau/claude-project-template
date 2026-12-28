@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Block shell commands that could wipe the code base or rewrite shared history.
+"""Block shell commands that could wipe the code base, uncommitted work or shared history.
 
 Claude Code runs this before every Bash call. Exit 2 blocks the call.
 It catches the usual forms, not every possible one: a script can still delete
@@ -39,6 +39,11 @@ def has_flag(args, short, *long):
     )
 
 
+def many_files(args):
+    """True if a path covers a folder or a pattern. One named file is fine, as it is for rm."""
+    return any(a in {".", "..", ":"} or a.endswith("/") or "*" in a for a in args)
+
+
 def check_git(args):
     while args and args[0].startswith("-"):  # git -C dir, git -c key=value
         args = args[2:] if args[0] in {"-C", "-c"} else args[1:]
@@ -49,6 +54,17 @@ def check_git(args):
         return "git clean deletes untracked files"
     if sub == "rm" and has_flag(rest, "r"):
         return "recursive git rm"
+    unsaved = "wipes uncommitted work, which git stash would keep"
+    if sub == "reset" and "--hard" in rest:
+        return f"git reset --hard {unsaved}"
+    if sub in {"checkout", "switch"} and has_flag(rest, "f", "--force", "--discard-changes"):
+        return f"forced git {sub} {unsaved}"
+    if sub == "checkout" and many_files(rest):
+        return f"git checkout of a whole folder {unsaved}"
+    if sub == "restore" and many_files(rest):
+        # With --staged alone it only unstages, and the files keep their changes.
+        if has_flag(rest, "W", "--worktree") or not has_flag(rest, "S", "--staged"):
+            return f"git restore of a whole folder {unsaved}"
     if sub == "push":
         if has_flag(rest, "f", "--force", "--mirror") or any(
             a.startswith(("--force-with-lease", "+")) for a in rest
@@ -101,7 +117,7 @@ def check(command):
     try:
         commands = list(split(command))
     except ValueError:  # heredocs and odd quoting: fall back to a text match
-        if re.search(r"\brm\s+-\w*[rR]|\bgit\s+clean\b|\bpush\b.*\s(-f|--force)", command):
+        if re.search(r"\brm\s+-\w*[rR]|\bgit\s+clean\b|\bgit\s+reset\b.*--hard|\bgit\s+(checkout|restore)\b.*\s\.(\s|$)|\bpush\b.*\s(-f|--force)", command):
             return "possible destructive command"
         return None
     for words in commands:

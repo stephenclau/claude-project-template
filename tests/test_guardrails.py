@@ -22,6 +22,12 @@ ROOT = HOOK.parents[2]
     "git push --force", "git push -f origin main", "git push origin +main", "git push origin :main",
     "git push --force-with-lease", "git push origin --delete main", "gh repo delete me/x",
     "terraform destroy", "terraform apply -destroy", "python3 -c 'import shutil; shutil.rmtree(\".\")'",
+    "git reset --hard", "git reset --hard HEAD~3", "git -C app reset -q --hard", "cd app && git reset --hard",
+    "git checkout -- .", "git checkout .", "git checkout HEAD -- .", "git checkout -- src/", "git checkout -- '*.py'",
+    "git checkout -f main", "git switch --discard-changes main", "git switch -f main",
+    "git restore .", "git restore ./", "git restore :/", "git restore --source=HEAD~1 .",
+    "git restore --staged --worktree .", "git restore -SW .",
+    "cat <<'E'\nit's\nE\ngit reset --hard",
 ])
 def test_blocks_destructive(command):
     assert guard.check(command)
@@ -32,6 +38,9 @@ def test_blocks_destructive(command):
     "git status", "git push -u origin fix-login", "git commit -m 'remove rm -rf from docs'",
     "rm notes.txt", "pytest -q", "git clean -n", "find . -name '*.py'", "grep -r foo src",
     "terraform plan", "echo 'git push --force'", "git push origin feat-refactor",
+    "git reset", "git reset --soft HEAD~1", "git reset HEAD notes.txt", "git checkout main", "git checkout -b fix-login",
+    "git checkout -- notes.txt", "git restore notes.txt", "git restore --staged .", "git restore -S .",
+    "git switch main", "git switch -c fix-login", "git stash", "git commit -m 'stop git reset --hard'",
 ])
 def test_allows_normal_work(command):
     assert guard.check(command) is None
@@ -165,3 +174,11 @@ def test_skills_are_looked_up_in_a_fixed_order():
     rule = (ROOT / "CLAUDE.md").read_text(encoding="utf-8").split("\n## Skills: look them up, don't guess\n")[1].split("\n## ")[0]
     steps = ["**List the work.**", "**Name the need.**", "**skill-shelf:**", "**Other public skill repos:**", "**No match in either:**"]
     assert sorted(steps, key=rule.index) == steps
+
+
+@pytest.mark.req("REQ-018")
+def test_every_project_records_what_did_not_work():
+    log = (ROOT / "docs/what-didnt-work.md").read_text(encoding="utf-8")
+    assert "| Date | What we tried | What went wrong | Do this instead |" in log
+    rules = (ROOT / "CLAUDE.md").read_text(encoding="utf-8").split("\n## How this repo works\n")[1]
+    assert "Read `docs/what-didnt-work.md` before planning" in rules
