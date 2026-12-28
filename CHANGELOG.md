@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.0](https://github.com/stephenclau/claude-project-template/compare/v0.3.0...v0.4.0) (2026-12-28)
+
+
+### Features
+
+* **rules:** show every step and hand off plans ([#13](https://github.com/stephenclau/claude-project-template/issues/13)) ([c33a1fc](https://github.com/stephenclau/claude-project-template/commit/c33a1fc29cbf6fc939d7208e28a0d63b2f1468f3c174d54f53327b99a8eb4e2f))
+* **skills:** look up skills before guessing ([#14](https://github.com/stephenclau/claude-project-template/issues/14)) ([04b9248](https://github.com/stephenclau/claude-project-template/commit/04b9248ca3496caa09358b14b152ff0a1f10d95dba9a3595b6fc4d963cfc1659))
+
 ## [0.3.0](https://github.com/stephenclau/claude-project-template/compare/v0.2.0...v0.3.0) (2026-12-26)
 
 
