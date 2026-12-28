@@ -27,3 +27,4 @@ How the picker chooses lives in skill-shelf. Change it there, not here.
 - Write the plan in `docs/plan.md` before coding.
 - Keep `STATUS.md` current. It feeds the stand-up.
 - Check your work with `scripts/check.sh` before opening a PR.
+- Start every check with `run` in `scripts/check.sh`, and pipe any other live output through `scripts/pretty.py`. That is the default look. Don't restyle it.
