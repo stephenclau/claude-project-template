@@ -18,4 +18,4 @@ Do every step yourself. Never hand Stephen commands or GitHub clicks.
 
    Use `--private` instead when that is the answer. Never put private details in the description of a public repo.
 4. **Report:** the repo link, the folder, and any `WARN` line in plain words. If the script fails, fix what you can and say what is left. Don't delete a repo to retry.
-5. **Keep going:** work in the new folder, and read its `CLAUDE.md`. Ask "to what end?" and agree on the end result. Then fill in `docs/requirements.md` and `docs/plan.md` on a branch, show him the plan, build it, and open a PR.
+5. **Keep going:** work in the new folder, and read its `CLAUDE.md`. Ask "to what end?" and agree on the end result. Then fill in `docs/requirements.md` and `docs/plan.md` on a branch and show him the plan. Once he agrees, follow the skills rule in `CLAUDE.md`, build it, and open a PR.

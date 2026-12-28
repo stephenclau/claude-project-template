@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs when a Claude session starts. Pulls the latest merged template, so the linked
-# rules, guard and skills are current. Anything printed here is read by Claude.
+# rules, guard and skills are current, then does the same for the skill picker. Anything printed here is read by Claude.
 set -uo pipefail
 
 main() {
@@ -27,4 +27,5 @@ main() {
   fi
 }
 main
+bash "$(dirname "$(readlink -f "$0")")/shelf.sh"
 exit 0
