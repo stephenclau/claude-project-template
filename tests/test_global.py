@@ -18,9 +18,13 @@ def env(tmp_path):
         if (ROOT / name).exists():
             (template / name).parent.mkdir(parents=True, exist_ok=True)
             subprocess.run(["cp", "-p", ROOT / name, template / name], check=True)
+    shelf = tmp_path / "shelf"
+    (shelf / "skills/pick").mkdir(parents=True)
+    (shelf / "skills/pick/SKILL.md").write_text("first picker")
     git = ["git", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false"]
-    for args in (["init", "-q"], ["add", "-A"], ["commit", "-qm", "x"]):
-        subprocess.run([*git, *args], cwd=template, check=True)
+    for repo in (template, shelf):
+        for args in (["init", "-q"], ["add", "-A"], ["commit", "-qm", "x"]):
+            subprocess.run([*git, *args], cwd=repo, check=True)
     (tmp_path / "bin").mkdir()
     gh = tmp_path / "bin/gh"
     gh.write_text(f"""#!/bin/sh
@@ -41,6 +45,7 @@ esac
         "PATH": f"{tmp_path}/bin:{os.environ['PATH']}",
         "HOME": str(tmp_path / "home"),
         "TEMPLATE_URL": f"file://{template}",
+        "SHELF_URL": f"file://{shelf}",
         "GIT_CONFIG_NOSYSTEM": "1",
     }
 
@@ -147,3 +152,32 @@ def test_merged_changes_arrive_at_the_next_session(env, tmp_path):
     template.rename(tmp_path / "gone")
     assert "Using the last copy" in session()
     assert "A brand new rule." in (claude / "CLAUDE.md").read_text()
+
+
+@pytest.mark.req("REQ-011")
+def test_picker_changes_arrive_without_a_template_change(env, tmp_path):
+    install(env)
+    shelf, linked = tmp_path / "shelf", tmp_path / "home/.claude/skills/skill-shelf"
+    assert (linked / "skills/pick/SKILL.md").read_text() == "first picker"
+
+    def session():
+        return subprocess.run([ROOT / "global/shelf.sh"], env=env, check=True, capture_output=True, text=True).stdout
+
+    assert session() == ""
+    (shelf / "skills/pick/SKILL.md").write_text("better picker")
+    subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", "commit", "-qam", "y"], cwd=shelf, check=True)
+    hook = json.loads((tmp_path / "home/.claude/settings.json").read_text())["hooks"]["SessionStart"][0]["hooks"][0]
+    run = subprocess.run([hook["command"], *hook["args"]], env=env, input="{}", text=True, capture_output=True)
+    assert "skill picker just changed" in run.stdout
+    assert (linked / "skills/pick/SKILL.md").read_text() == "better picker"
+
+    shelf.rename(tmp_path / "shelf-gone")
+    assert "Using the last copy" in session()
+    assert (linked / "skills/pick/SKILL.md").read_text() == "better picker"
+
+
+@pytest.mark.req("REQ-011")
+def test_install_works_when_the_picker_cannot_be_downloaded(env, tmp_path):
+    install(env | {"SHELF_URL": f"file://{tmp_path}/nowhere"})
+    skills = tmp_path / "home/.claude/skills"
+    assert (skills / "new-repo/SKILL.md").exists() and not (skills / "skill-shelf").exists()

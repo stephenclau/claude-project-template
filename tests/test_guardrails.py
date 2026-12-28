@@ -158,3 +158,10 @@ def test_release_pr_checks_start_themselves():
     assert "      actions: write\n" in text["00-pipeline"] and "      actions: write\n" in text["08-release"]
     assert "TOKEN: ${{ secrets" not in text["08-release"]
     assert json.loads((ROOT / "release-please-config.json").read_text())["always-update"] is True
+
+
+@pytest.mark.req("REQ-017")
+def test_skills_are_looked_up_in_a_fixed_order():
+    rule = (ROOT / "CLAUDE.md").read_text(encoding="utf-8").split("\n## Skills: look them up, don't guess\n")[1].split("\n## ")[0]
+    steps = ["**List the work.**", "**Name the need.**", "**skill-shelf:**", "**Other public skill repos:**", "**No match in either:**"]
+    assert sorted(steps, key=rule.index) == steps

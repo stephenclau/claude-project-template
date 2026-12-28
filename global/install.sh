@@ -48,8 +48,10 @@ if [[ -f $target/settings.json && ! -e $target/backup/settings.json ]]; then
   cp "$target/settings.json" "$target/backup/settings.json"
 fi
 python3 "$clone/global/settings.py" "$target"
+bash "$clone/global/shelf.sh"
 
 echo "ok   rules, delete guard and skills are linked to the template"
+if [[ -e $target/skills/skill-shelf ]]; then echo "ok   the skill picker is linked to skill-shelf"; fi
 echo "ok   they update from GitHub whenever a Claude session starts"
 echo "ok   new projects go in $HOME/projects"
 echo "Start a new Claude session in that folder and say: spin up a new repo for ..."
