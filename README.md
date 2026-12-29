@@ -22,7 +22,7 @@ cd ~/claude-project-template && git switch main && git pull && global/install.sh
 | Rules | Cloud sessions | Next session after you merge |
 | Workflows, scripts, GitHub settings | New projects only | When they are created |
 | Skill picker, or what's on the shelf | Every project on the machine | Next session after you merge in skill-shelf |
-| The order to look for skills in | New projects only | When they are created |
+| The order to look for skills in, the "what didn't work" file | New projects only | When they are created |
 
 Without Claude: `~/.claude/skills/new-repo/new-repo.sh my-app --public "What it does"`
 
@@ -76,6 +76,12 @@ The rule is here and the picker is in skill-shelf, so changing how it picks neve
 
 Cloud sessions don't get plugins from your machine. Add skill-shelf once to your Claude account: [Customize > Plugins](https://claude.ai/customize/plugins), **Add**, **Add marketplace**, `stephenclau/skill-shelf`, add the plugin, then turn on **Sync automatically**. Without that, Claude fetches skill-shelf from GitHub when it needs it.
 
+## 🧠 What didn't work
+
+Each new project has `docs/what-didnt-work.md`: what was tried, what went wrong, and what to do instead. Claude reads it before planning and adds to it when an approach is dropped or you correct something. A lesson that is true everywhere gets proposed for the global rules or a skill.
+
+On public repos the file is published with the rest of `docs/`, so names and client details stay out of it.
+
 ## 🔑 Settings per repo
 
 | Name | Type | Needed for |
@@ -104,13 +110,13 @@ Each layer catches what the one before it misses.
 
 | Layer | Where | What it stops |
 |---|---|---|
-| 1 | Claude guard, on your machine | Common delete and force-push commands |
+| 1 | Claude guard, on your machine | Common delete and force-push commands, and git commands that wipe uncommitted work |
 | 2 | GitHub, work branches | Force pushes, so a pushed commit can't be overwritten |
 | 3 | GitHub, `pr-rules` check | PRs that delete more than a quarter of the files |
 | 4 | GitHub, default branch | Deletion, force pushes and anything that skips a PR |
 | 5 | GitHub, release tags | Deleting or moving a `v*` tag |
 
-A pushed commit survives a local wipe, so push often. Work that was never pushed isn't covered. A work branch can still be deleted, because merged branches are cleaned up automatically. The release-please and Dependabot branches allow force pushes, because those bots rebuild them.
+A pushed commit survives a local wipe, so push often. Work that was never pushed only has layer 1. The guard blocks `git reset --hard`, forced `git checkout` and `git switch`, and `git checkout` or `git restore` on a folder or pattern. Undoing one named file is still allowed. A work branch can still be deleted, because merged branches are cleaned up automatically. The release-please and Dependabot branches allow force pushes, because those bots rebuild them.
 
 ## 🔕 CVEs you can't fix
 

@@ -24,6 +24,8 @@ How the picker chooses lives in skill-shelf. Change it there, not here.
 ## How this repo works
 
 - Requirements live in `docs/requirements.md`. Tag each test with the ID it proves.
+- Read `docs/what-didnt-work.md` before planning. When an approach is dropped or Stephen corrects you, add a row there in the same piece of work. On a public repo this file is published, so leave out real names, secrets and client details.
+- If a lesson there is true in every project, propose it for the global rules or a skill.
 - Write the plan in `docs/plan.md` before coding.
 - Keep `STATUS.md` current. It feeds the stand-up.
 - Check your work with `scripts/check.sh` before opening a PR.
