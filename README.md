@@ -19,7 +19,7 @@ cd ~/claude-project-template && git switch main && git pull && global/install.sh
 | When you change | Who gets it | When |
 |---|---|---|
 | Rules, delete guard, dashboard, permissions, skills | Every project on the machine | Next session after you merge |
-| Rules | Cloud sessions | Next session after you merge |
+| Rules, the order to look for skills in, new-repo steps | Cloud sessions, in every project | Next session after you merge |
 | Workflows, scripts, GitHub settings | New projects only | When they are created |
 | Skill picker, or what's on the shelf | Every project on the machine | Next session after you merge in skill-shelf |
 | The order to look for skills in, the "what didn't work" file | New projects only | When they are created |
@@ -74,7 +74,7 @@ Every new project's `CLAUDE.md` carries the same fixed rule: name what the plan 
 
 The rule is here and the picker is in skill-shelf, so changing how it picks never means changing this template. On your machine, the global install adds `/skill-shelf:pick` and updates it at every session start.
 
-Cloud sessions don't get plugins from your machine. Add skill-shelf once to your Claude account: [Customize > Plugins](https://claude.ai/customize/plugins), **Add**, **Add marketplace**, `stephenclau/skill-shelf`, add the plugin, then turn on **Sync automatically**. Without that, Claude fetches skill-shelf from GitHub when it needs it.
+Cloud sessions don't get anything from your machine. The skill-shelf plugin brings them these rules, the skill rule and the picker, so a new Claude project needs neither repo added to it. Add skill-shelf once to your Claude account: [Customize > Plugins](https://claude.ai/customize/plugins), **Add**, **Add marketplace**, `stephenclau/skill-shelf`, add the plugin, then turn on **Sync automatically**.
 
 ## 🧠 What didn't work
 

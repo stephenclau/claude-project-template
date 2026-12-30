@@ -1,23 +1,27 @@
 #!/usr/bin/env bash
 # Usage: new-repo.sh NAME --public|--private "One-line description"
 # Create a repo from the template, reset what belongs to the template, push, and protect it.
+# In a cloud session it stops before the push, because Claude has to attach the new repo first.
 set -euo pipefail
 
 name=${1:-} visibility=${2:-} description=${3:-}
 template=${TEMPLATE_URL:-https://github.com/stephenclau/claude-project-template}
 base=${PROJECTS_DIR:-$HOME/projects}
+cloud=${CLAUDE_CODE_REMOTE:-}
 
 fail() { echo "FAIL $*" >&2; exit 1; }
 [[ $name =~ ^[a-z0-9][a-z0-9-]{0,62}$ ]] || fail "name must be lowercase letters, numbers and hyphens: '$name'"
 [[ $visibility == --public || $visibility == --private ]] || fail "say --public or --private"
 [[ -n $description && $description != *$'\n'* ]] || fail "add a one-line description"
+[[ $cloud != true || $visibility == --private ]] || fail "a cloud session can only create private repos"
 for tool in git gh jq python3; do command -v "$tool" >/dev/null || fail "$tool is not installed"; done
-gh auth status >/dev/null 2>&1 || fail "GitHub is not signed in. Run: gh auth login"
+# Cloud sessions sign in through a proxy, which "gh auth status" and "gh repo" don't work with.
+[[ $cloud == true ]] || gh auth status >/dev/null 2>&1 || fail "GitHub is not signed in. Run: gh auth login"
 
 dest="$base/$name"
 [[ ! -e $dest ]] || fail "$dest already exists"
 owner=$(gh api user --jq .login)
-if gh repo view "$owner/$name" >/dev/null 2>&1; then fail "$owner/$name already exists on GitHub"; fi
+if [[ $cloud != true ]] && gh repo view "$owner/$name" >/dev/null 2>&1; then fail "$owner/$name already exists on GitHub"; fi
 
 mkdir -p "$base"
 git clone --quiet --depth 1 "$template" "$dest"
@@ -56,6 +60,13 @@ git config user.email >/dev/null \
 git add --all
 git commit --quiet -m "chore: start from project template" \
   -m "Begin with Stephen's rules, tests, scans and release setup already wired."
+if [[ $cloud == true ]]; then
+  gh api user/repos -f name="$name" -F private=true -f description="$description" >/dev/null \
+    || fail "GitHub did not create $owner/$name. The files are ready in $dest"
+  echo "ok   private repo created, still empty"
+  echo "NEXT attach $owner/$name to this session, then run: git -C $dest push -u https://github.com/$owner/$name main"
+  exit 0
+fi
 gh repo create "$owner/$name" "$visibility" --description "$description" --source . --push >/dev/null
 echo "ok   repo created and pushed"
 
