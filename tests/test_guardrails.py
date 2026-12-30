@@ -172,7 +172,7 @@ def test_release_pr_checks_start_themselves():
 @pytest.mark.req("REQ-017")
 def test_skills_are_looked_up_in_a_fixed_order():
     rule = (ROOT / "CLAUDE.md").read_text(encoding="utf-8").split("\n## Skills: look them up, don't guess\n")[1].split("\n## ")[0]
-    steps = ["**List the work.**", "**Name the need.**", "**skill-shelf:**", "**Other public skill repos:**", "**No match in either:**"]
+    steps = ["**List the work.**", "**Name the need.**", "**skill-shelf:**", "**Claude plugin directory:**", "**Other public skill repos:**", "**No match anywhere:**"]
     assert sorted(steps, key=rule.index) == steps
 
 
