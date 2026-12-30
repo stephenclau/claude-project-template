@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/stephenclau/claude-project-template/compare/v0.5.0...v0.6.0) (2026-12-30)
+
+
+### Features
+
+* search the plugin directory before public skill repos ([#19](https://github.com/stephenclau/claude-project-template/issues/19)) ([6e1b4ad](https://github.com/stephenclau/claude-project-template/commit/6e1b4adb37d61fba15b39bc53d395eac641a3ad5ec0664fca903db9904f7d21b))
+
 ## [0.5.0](https://github.com/stephenclau/claude-project-template/compare/v0.4.0...v0.5.0) (2026-12-30)
 
 
