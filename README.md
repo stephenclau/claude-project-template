@@ -70,7 +70,9 @@ Images build when there is a `Dockerfile` in the root. Without one, the scans st
 
 ## 🧩 Skills for a project
 
-Every new project's `CLAUDE.md` carries the same fixed rule: name what the plan needs first, then look in [skill-shelf](https://github.com/stephenclau/skill-shelf), then in other public skill repos. Only if neither has a match does Claude work it out itself.
+Every new project's `CLAUDE.md` carries the same fixed rule: name what the plan needs first, then look in [skill-shelf](https://github.com/stephenclau/skill-shelf), then in the Claude plugin directory, then in other public skill repos. Only if none has a match does Claude work it out itself.
+
+So a plugin you uninstall isn't lost. When a plan needs it, Claude finds it again and asks you to turn it back on.
 
 The rule is here and the picker is in skill-shelf, so changing how it picks never means changing this template. On your machine, the global install adds `/skill-shelf:pick` and updates it at every session start.
 

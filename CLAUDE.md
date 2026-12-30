@@ -16,8 +16,9 @@ Fixed rule, the same in every project. Follow it once the plan is agreed, and ag
 2. **Name the need.** For each one, decide whether it needs a skill at all. If it does, write what the skill must cover, and the words in the plan that show it, under "Skills needed" in `docs/plan.md`. Finish this before opening any catalog, so what's on offer doesn't steer it. Needing none is a good answer.
 3. **Look for a match.** For each need, stop at the first one that fits:
    1. **skill-shelf:** run `/skill-shelf:pick docs/plan.md`. If that command is missing, clone `https://github.com/stephenclau/skill-shelf` into a temporary folder and follow its `skills/pick/SKILL.md`. If the clone is refused, read the same files from `https://raw.githubusercontent.com/stephenclau/skill-shelf/main/`, starting with `shelf/index.md`.
-   2. **Other public skill repos:** read every file and check the licence first. Show Stephen what it does and where it's from, and install it only after a yes.
-   3. **No match in either:** say so, use your own judgment and move forward.
+   2. **Claude plugin directory:** search it with `SearchPlugins`, loading that tool first if it's deferred. If it's missing, filter the output of `claude plugin list --available --json`. Search for the kind of work, never the plan's text or anyone's name. Use a match that's already on. Otherwise show Stephen what it adds and who made it, and let him turn it on. It may not load until a new thread or session, so carry on with other work. If neither search works, say so and go to the next step.
+   3. **Other public skill repos:** read every file and check the licence first. Show Stephen what it does and where it's from, and install it only after a yes.
+   4. **No match anywhere:** say so, use your own judgment and move forward.
 
 How the picker chooses lives in skill-shelf. Change it there, not here.
 
