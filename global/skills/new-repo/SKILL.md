@@ -19,3 +19,14 @@ Do every step yourself. Never hand Stephen commands or GitHub clicks.
    Use `--private` instead when that is the answer. Never put private details in the description of a public repo.
 4. **Report:** the repo link, the folder, and any `WARN` line in plain words. If the script fails, fix what you can and say what is left. Don't delete a repo to retry.
 5. **Keep going:** work in the new folder, and read its `CLAUDE.md`. Ask "to what end?" and agree on the end result. Then fill in `docs/requirements.md` and `docs/plan.md` on a branch and show him the plan. Once he agrees, follow the skills rule in `CLAUDE.md`, build it, and open a PR.
+
+## In a cloud session
+
+Same steps, with these differences. `CLAUDE_CODE_REMOTE` is `true` there.
+
+- **Get the template:** if `claude-project-template` isn't in the session, add it with the `add_repo` tool. Then run `global/skills/new-repo/new-repo.sh` from that clone, with `TEMPLATE_URL` set to the clone's `file://` path.
+- **Private only:** a cloud session can't create a public repo. If he wants it public, create it private and say he can switch it in the repo's settings.
+- **Only when he asked for a repo,** or approved a plan that has one.
+- **Push:** the script stops after creating an empty repo. Attach it with `add_repo`, then run the push command it prints.
+- **Protection:** a cloud session can't change repo settings. Tell him `scripts/setup-repo.sh` still has to run on his machine, and that nothing is protected until then.
+- If a step is refused, say which one. The files are still in the folder it printed.

@@ -48,6 +48,7 @@ esac
         "TEMPLATE_URL": f"file://{template}",
         "SHELF_URL": f"file://{shelf}",
         "GIT_CONFIG_NOSYSTEM": "1",
+        "CLAUDE_CODE_REMOTE": "",
     }
 
 
@@ -74,6 +75,21 @@ def test_creates_a_clean_project(env, tmp_path, visibility, no_rules):
     checks = subprocess.run([project / "scripts/check.sh"], env=os.environ | {"PYTEST_ADDOPTS": "", "CLAUDE_CONFIG_DIR": str(logs.parent)}, capture_output=True, text=True)
     assert checks.returncode == 0, checks.stdout
     assert "test_blocks_destructive" in (logs / "tests.log").read_text()
+
+
+@pytest.mark.req("REQ-007")
+def test_cloud_session_creates_a_private_repo_and_leaves_the_push(env, tmp_path):
+    cloud = env | {"CLAUDE_CODE_REMOTE": "true"}
+    assert subprocess.run([NEW_REPO, "new-app", "--public", "x"], env=cloud, capture_output=True).returncode == 1
+    assert not (tmp_path / "log").exists()
+    run = subprocess.run([NEW_REPO, "new-app", "--private", "An app"], env=cloud, capture_output=True, text=True)
+    assert run.returncode == 0, run.stderr
+    project = tmp_path / "home/projects/new-app"
+    assert f"NEXT attach me/new-app to this session, then run: git -C {project} push" in run.stdout
+    assert subprocess.run(["git", "status", "--porcelain"], cwd=project, capture_output=True, text=True, check=True).stdout == ""
+    calls = (tmp_path / "log").read_text()
+    assert "api user/repos -f name=new-app -F private=true -f description=An app" in calls
+    assert "auth status" not in calls and "repo create" not in calls
 
 
 @pytest.mark.req("REQ-007")
