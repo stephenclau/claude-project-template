@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.0](https://github.com/stephenclau/claude-project-template/compare/v0.4.0...v0.5.0) (2026-12-30)
+
+
+### Features
+
+* **new-repo:** create repos from cloud sessions ([#18](https://github.com/stephenclau/claude-project-template/issues/18)) ([4b27393](https://github.com/stephenclau/claude-project-template/commit/4b2739301eb53a869cf11d2e912550ab2a72504239e9a41ae86062d9d42d7e73))
+* **security/guard:** protect unsaved work, record failures ([#16](https://github.com/stephenclau/claude-project-template/issues/16)) ([96a33f7](https://github.com/stephenclau/claude-project-template/commit/96a33f7dec9e85e43ba2e399327f104f63cae39f0f2e2e94ab2f615388e771bc))
+
 ## [0.4.0](https://github.com/stephenclau/claude-project-template/compare/v0.3.0...v0.4.0) (2026-12-28)
 
 
