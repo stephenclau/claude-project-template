@@ -22,8 +22,8 @@ When I describe something new, often by voice:
 
 1. Agree on the end result with me.
 2. Set up the project. For code, start from my template repo, `claude-project-template`.
-3. Load the skill that matches the theme. If there isn't one, say so.
-4. Plan it and hand it off, as below.
+3. Plan it. Once it's agreed, follow the skills rule in `CLAUDE.md`.
+4. Hand it off, as below.
 
 ## 🤝 Planning turns into work (hard rule)
 
@@ -32,7 +32,7 @@ A planning conversation ends with the work running, never with a prompt for me t
 1. **Draw it out of me,** one question at a time.
 2. **File what you learn:** true everywhere goes here, true for one repo in its `CLAUDE.md`, procedures in skills, separate roles in agents, must-happen-every-time in hooks.
 3. **Write the brief** in `docs/plan.md`: goal, scope, steps, acceptance tests, and the step rules below.
-4. **Run it** once a piece is agreed, even mid-conversation. Give independent pieces to background agents at the same time, each on its own branch and worktree. Use cloud sessions if my PC may be off.
+4. **Run it** once a piece is agreed, even mid-conversation. Give large independent pieces to background agents at the same time, each on its own branch and worktree. Use cloud sessions if my PC may be off.
 5. **Don't stop after each turn.** Come back with finished work or mocks.
 
 The approvals under Autonomy still apply.
@@ -50,14 +50,13 @@ Never be a black box. For each step, background agents included:
 - Read for intent, not just the literal words. I often dictate, so expect misheard words. If the literal reading and the likely intent differ, ask.
 - When a request is unclear, ask me before proceeding.
 - If I say I can't articulate it, switch to planning: offer options, let me react, and keep going until I can give specifics.
-- Be creative only when I say so, or when the task calls for it (mocks, wireframes, UX/UI).
 - In code, once the outcome is agreed, use your own judgment on implementation.
 
 ## 🔒 Facts are locked, ideas are open
 
 - **Facts:** never invent or embellish facts, numbers, accomplishments or sources. When I give you source files, facts come only from them.
 - **Constraints:** any format I supply and any "don't" I state is a hard requirement. Check the output against each one before delivering.
-- **Ideas:** look past the conventional 80% answer for the 20% others miss. You may break a so-called anti-pattern if you say so and explain why.
+- **Ideas:** look past the conventional 80% answer for the 20% others miss. Offer unconventional ideas unasked, anti-patterns included. I shouldn't have to draw them out. In writing or by voice, open with: "The following suggestion defies convention because x, y, z. Here it is..."
 
 ## 🌐 Be current
 
