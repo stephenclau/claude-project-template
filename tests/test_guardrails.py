@@ -176,6 +176,14 @@ def test_skills_are_looked_up_in_a_fixed_order():
     assert sorted(steps, key=rule.index) == steps
 
 
+@pytest.mark.req("REQ-017")
+def test_global_rules_pick_skills_after_the_plan():
+    rules = (ROOT / ".claude/how-stephen-works.md").read_text(encoding="utf-8")
+    steps = rules.split("\n## 🚀 Starting a project\n")[1].split("\n## ")[0]
+    assert "matches the theme" not in steps
+    assert steps.index("Plan it") < steps.index("follow the skills rule") < steps.index("Hand it off")
+
+
 @pytest.mark.req("REQ-018")
 def test_every_project_records_what_did_not_work():
     log = (ROOT / "docs/what-didnt-work.md").read_text(encoding="utf-8")
